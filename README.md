@@ -1,6 +1,6 @@
 # CalcEmul
 
-CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬레이터입니다. 같은 코드베이스를 웹 브라우저와 Android 앱에서 사용할 수 있습니다.
+CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬레이터입니다. 웹 브라우저와 Android 앱에서 사용할 수 있습니다.
 
 ## 주요 기능
 
@@ -22,7 +22,7 @@ CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬�
 
 <https://suhakuijeongseok.github.io/CalcEmul/>
 또는
-https://calculator.dshs.dev/
+<https://calculator.dshs.dev/>
 
 ## Android 버전
 
