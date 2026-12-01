@@ -2,8 +2,6 @@
 
 CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬레이터입니다. 같은 코드베이스를 웹 브라우저와 Android 앱에서 사용할 수 있습니다.
 
-![CalcEmul 모바일 화면](mobile-preview.png)
-
 ## 주요 기능
 
 - 최대 12자리 표시
@@ -20,24 +18,7 @@ CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬�
 
 ## 웹 버전
 
-별도의 빌드 과정 없이 정적 파일만으로 실행할 수 있습니다. 저장소를 내려받은 뒤 프로젝트 루트에서 간단한 HTTP 서버를 실행하세요.
-
-```bash
-python -m http.server 8000
-```
-
-브라우저에서 <http://localhost:8000>으로 접속하면 됩니다.
-
-### GitHub Pages로 공개하기
-
-이 저장소의 **Settings → Pages**에서 다음 항목을 선택합니다.
-
-1. **Source**: `Deploy from a branch`
-2. **Branch**: `main`
-3. **Folder**: `/(root)`
-4. **Save** 클릭
-
-배포가 완료되면 아래 주소에서 사용할 수 있습니다.
+ 아래 주소에서 사용할 수 있습니다.
 
 <https://suhakuijeongseok.github.io/CalcEmul/>
 
