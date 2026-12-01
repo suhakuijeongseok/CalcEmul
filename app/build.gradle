@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.casiosimulator.ax120st'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.casiosimulator.ax120st'
+        minSdk 23
+        targetSdk 35
+        versionCode 3
+        versionName '1.1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+}

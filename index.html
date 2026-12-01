@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#25282e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AX-120ST Calculator</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="calculator" aria-label="AX-120ST 계산기">
+    <section class="top">
+      <div class="brand">CASIO</div>
+      <div class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="model"><b>AX-120ST</b><span><strong>12</strong> DIGITS</span><small>TWO WAY POWER</small></div>
+      <div class="display-frame">
+        <div class="indicators"><span id="memoryFlag"></span><span id="gtFlag"></span><span id="operatorFlag"></span></div>
+        <output id="display" aria-live="polite">0.</output>
+      </div>
+      <div class="tilt">TILT DISPLAY</div>
+    </section>
+
+    <section class="controls" aria-label="계산 설정">
+      <label><span>CUT&nbsp; UP&nbsp; 5/4</span><select id="roundMode"><option value="cut">CUT</option><option value="up">UP</option><option value="round" selected>5/4</option></select></label>
+      <label><span>F&nbsp;&nbsp; 4&nbsp;&nbsp; 2&nbsp;&nbsp; 1&nbsp;&nbsp; 0&nbsp;&nbsp; ADD₂</span><select id="decimalMode"><option value="F" selected>F</option><option>4</option><option>2</option><option>1</option><option>0</option><option value="ADD2">ADD₂</option></select></label>
+      <button class="power" data-action="on">ON</button>
+      <button class="power" data-action="off">OFF</button>
+    </section>
+
+    <section class="keypad" aria-label="계산기 키패드">
+      <button data-action="mu">MU</button><button data-action="percent">%</button><button data-action="sqrt">√</button><button data-action="backspace" aria-label="한 자리 지우기">▶</button><button data-action="gt">GT</button>
+      <button data-action="mc">MC</button><button data-action="mr">MR</button><button data-action="mminus">M−</button><button data-action="mplus">M+</button><button data-op="/">÷</button>
+      <button data-action="sign">+/−</button><button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="*">×</button>
+      <button class="clear" data-action="clear">C</button><button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="-">−</button>
+      <button class="clear" data-action="allclear">AC</button><button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button class="plus" data-op="+">+</button>
+      <button data-digit="0">0</button><button data-action="doublezero">00</button><button data-action="decimal">·</button><button class="equals" data-action="equals">=</button>
+    </section>
+  </main>
+  <p class="hint">휴대폰을 세로로 사용하세요 · 키를 길게 눌러도 선택되지 않습니다</p>
+  <script src="app.js"></script>
+</body>
+</html>

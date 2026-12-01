@@ -1,0 +1,15 @@
+.gradle/
+.android-sdk/
+.jdk/
+.gradle-dist/
+.chrome-*/
+**/build/
+local.properties
+
+# Local toolchain archives (too large for GitHub and reproducible locally)
+commandlinetools.zip
+gradle.zip
+jdk17.zip
+
+# Separate generated deployment workspace; site sources live at repository root
+web-site/
