@@ -11,9 +11,21 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
   const call=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;pending.set(n,m=>m.error?reject(m.error):resolve(m.result));ws.send(JSON.stringify({id:n,method,params}))});
   const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
+  const click=async selector=>{
+    const rect=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.tagName}})()`);
+    await call('Input.dispatchMouseEvent',{type:'mousePressed',x:rect.x,y:rect.y,button:'left',clickCount:1});
+    await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:rect.x,y:rect.y,button:'left',clickCount:1});
+    return rect;
+  };
+  await call('Page.reload',{ignoreCache:true});
+  await new Promise(resolve=>setTimeout(resolve,500));
   assert.equal(await evaluate('document.title'),'CASIO fx-570ES PLUS 2');
+  if(process.env.DEBUG_CLICKS)console.log('viewport',await evaluate('({w:innerWidth,h:innerHeight,scrollY,body:document.body.getBoundingClientRect(),shell:document.querySelector(".fx-shell").getBoundingClientRect()})'));
   assert.equal(await evaluate('document.querySelectorAll(".fx-keys button").length>=40'),true);
-  await evaluate(`(()=>{const click=s=>document.querySelector(s).click();click('[data-insert="2"]');click('[data-insert="+"]');click('[data-insert="3"]');click('[data-insert="*"]');click('[data-insert="4"]');click('[data-action="equals"]')})()`);
+  for(const selector of ['[data-insert="2"]','[data-insert="+"]','[data-insert="3"]','[data-insert="*"]','[data-insert="4"]','[data-action="equals"]']){
+    const hit=await click(selector);
+    if(process.env.DEBUG_CLICKS)console.log(selector,hit,await evaluate('document.querySelector("#fxExpression").textContent'),await evaluate('document.querySelector("#fxResult").textContent'));
+  }
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'14');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
   assert.equal(await evaluate('document.querySelector("#fxMenu").hidden'),false);
