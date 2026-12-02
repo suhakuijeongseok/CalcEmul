@@ -87,7 +87,10 @@
     if (!state.powered) return;
     if (name !== 'gt') state.showingGT = false;
     if (name === 'clear') { state.input='0'; state.error=false; state.waiting=false; return; }
-    if (name === 'allclear') { reset(true); return; }
+    if (name === 'allclear') {
+      state = { ...state, input: '0', accumulator: null, operator: null, waiting: false, lastOperand: null, lastOperator: null, showingGT: false, error: false };
+      return;
+    }
     if (state.error) { reset(true); }
     if (name === 'doublezero') { inputDigit('0'); inputDigit('0'); }
     if (name === 'decimal' && !state.input.includes('.')) { if (state.waiting) {state.input='0';state.waiting=false;} state.input += '.'; }
