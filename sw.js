@@ -1,5 +1,5 @@
-const CACHE='ax120st-v4';
-const ASSETS=['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./icon.svg','./favicon.svg'];
+const CACHE='calcemul-v5';
+const ASSETS=['./','./index.html','./selector.css','./ax120.html','./style.css','./app.js','./fx570.html','./fx570.css','./fx570-engine.js','./fx570.js','./manifest.webmanifest','./icon.svg','./favicon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

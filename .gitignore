@@ -13,3 +13,6 @@ jdk17.zip
 
 # Separate generated deployment workspace; site sources live at repository root
 web-site/
+
+# Local QA artifacts
+tmp/
