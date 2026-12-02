@@ -14,12 +14,14 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   const click=async selector=>{
     const rect=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,top:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.tagName}})()`);
     await call('Input.dispatchMouseEvent',{type:'mousePressed',x:rect.x,y:rect.y,button:'left',clickCount:1});
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).classList.contains('key-pressed')`),true,'pressed key motion class missing');
     await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:rect.x,y:rect.y,button:'left',clickCount:1});
     return rect;
   };
   await call('Page.reload',{ignoreCache:true});
   await new Promise(resolve=>setTimeout(resolve,500));
   assert.equal(await evaluate('document.title'),'CASIO fx-570ES PLUS 2');
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'0');
   if(process.env.DEBUG_CLICKS)console.log('viewport',await evaluate('({w:innerWidth,h:innerHeight,scrollY,body:document.body.getBoundingClientRect(),shell:document.querySelector(".fx-shell").getBoundingClientRect()})'));
   assert.equal(await evaluate('document.querySelectorAll(".fx-keys button").length>=40'),true);
   for(const selector of ['[data-insert="2"]','[data-insert="+"]','[data-insert="3"]','[data-insert="*"]','[data-insert="4"]','[data-action="equals"]']){
@@ -27,6 +29,7 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
     if(process.env.DEBUG_CLICKS)console.log(selector,hit,await evaluate('document.querySelector("#fxExpression").textContent'),await evaluate('document.querySelector("#fxResult").textContent'));
   }
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'14');
+  assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'2+3×4');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
   assert.equal(await evaluate('document.querySelector("#fxMenu").hidden'),false);
   await evaluate(`document.querySelector('[data-mode-index="4"]').click()`);

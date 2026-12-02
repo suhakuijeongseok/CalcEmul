@@ -8,7 +8,9 @@
   const clean=()=>{state.shift=false;state.alpha=false};
   const format=v=>E.formatNumber(v,10);
   function render(){
-    expressionEl.textContent=state.powered?(state.expression||'0'):'';resultEl.textContent=state.powered?state.result:'';
+    const shownExpression=state.expression.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+    expressionEl.textContent=state.powered?shownExpression:'';
+    resultEl.textContent=state.powered?(state.result||(!state.expression?'0':'')):'';
     shiftFlag.textContent=state.shift?'S':'';alphaFlag.textContent=state.alpha?'A':'';memoryFlag.textContent=state.vars.m?'M':'';modeFlag.textContent=state.mode;angleFlag.textContent={DEG:'D',RAD:'R',GRA:'G'}[state.angle];
   }
   function setResult(v){state.lastValue=v;state.ans=v;state.vars.ans=v;state.result=format(v);state.fraction=false}
@@ -78,6 +80,8 @@
     if(state.shift&&b.dataset.shiftInsert){const x=b.dataset.shiftInsert;clean();insert(x);return}
     if(b.dataset.action){special(b.dataset.action);return}if(b.dataset.insert!==undefined){insert(b.dataset.insert);clean()}
   });
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)b.classList.add('key-pressed')});
+  for(const eventName of ['pointerup','pointercancel'])document.addEventListener(eventName,e=>{const b=e.target.closest('button');if(b)setTimeout(()=>b.classList.remove('key-pressed'),90)});
   document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='='){evaluate();e.preventDefault();return}if(e.key==='Backspace'){special('del');e.preventDefault();return}if(e.key==='Escape'){special('ac');return}if(/^[0-9.+\-*/^()]$/.test(e.key)){insert(e.key);e.preventDefault()}});
   render();
 })();
