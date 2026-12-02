@@ -2,29 +2,46 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#17191e" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+  <meta name="theme-color" content="#25282e" />
   <meta name="dshs-verify" content="7475a1a6428c457d89b4714abe0d9d71">
-  <title>CalcEmul - 계산기 선택</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AX-120ST Calculator</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="stylesheet" href="selector.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="selector">
-    <header><span>CalcEmul</span><h1>계산기를 선택하세요</h1><p>실제 키 배열과 계산 흐름을 재현한 웹 계산기</p></header>
-    <section class="models" aria-label="지원 계산기 모델">
-      <a class="model-card ax" href="ax120.html">
-        <div class="mini-calc"><i></i><b></b><b></b><b></b><b></b><b></b><b></b></div>
-        <div><small>일반 사무용 계산기</small><h2>CASIO AX-120ST</h2><p>12자리 · GT · 메모리 · 반올림/소수 설정</p><strong>계산기 열기 <span>→</span></strong></div>
-      </a>
-      <a class="model-card fx" href="fx570.html">
-        <div class="mini-scientific"><i></i><em></em><span></span><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-        <div><small>공학용 계산기 · 2nd edition</small><h2>CASIO fx-570ES PLUS 2</h2><p>Natural-V.P.A.M. · 방정식 · 통계 · 행렬 · 벡터</p><strong>계산기 열기 <span>→</span></strong></div>
-      </a>
+  <main class="calculator" aria-label="AX-120ST 계산기">
+    <section class="top">
+      <div class="brand">CASIO</div>
+      <div class="solar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="model"><b>AX-120ST</b><span><strong>12</strong> DIGITS</span><small>TWO WAY POWER</small></div>
+      <div class="display-frame">
+        <div class="indicators"><span id="memoryFlag"></span><span id="gtFlag"></span><span id="operatorFlag"></span></div>
+        <output id="display" aria-live="polite">0.</output>
+      </div>
+      <div class="tilt">TILT DISPLAY</div>
     </section>
-    <footer>키보드와 터치 입력을 지원합니다.</footer>
+
+    <section class="controls" aria-label="계산 설정">
+      <label><span>CUT&nbsp; UP&nbsp; 5/4</span><select id="roundMode"><option value="cut">CUT</option><option value="up">UP</option><option value="round" selected>5/4</option></select></label>
+      <label><span>F&nbsp;&nbsp; 4&nbsp;&nbsp; 2&nbsp;&nbsp; 1&nbsp;&nbsp; 0&nbsp;&nbsp; ADD₂</span><select id="decimalMode"><option value="F">F</option><option selected>4</option><option>2</option><option>1</option><option>0</option><option value="ADD2">ADD₂</option></select></label>
+      <button class="power" data-action="on">ON</button>
+      <button class="power" data-action="off">OFF</button>
+    </section>
+
+    <section class="keypad" aria-label="계산기 키패드">
+      <button data-action="mu">MU</button><button data-action="percent">%</button><button data-action="sqrt">√</button><button data-action="backspace" aria-label="한 자리 지우기">▶</button><button data-action="gt">GT</button>
+      <button data-action="mc">MC</button><button data-action="mr">MR</button><button data-action="mminus">M−</button><button data-action="mplus">M+</button><button data-op="/">÷</button>
+      <button data-action="sign">+/−</button><button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button data-op="*">×</button>
+      <button class="clear" data-action="clear">C</button><button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button data-op="-">−</button>
+      <button class="clear" data-action="allclear">AC</button><button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button class="plus" data-op="+">+</button>
+      <button data-digit="0">0</button><button data-action="doublezero">00</button><button data-action="decimal">·</button><button class="equals" data-action="equals">=</button>
+    </section>
   </main>
-  <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script>
+  <p class="hint">휴대폰을 세로로 사용하세요 · 키를 길게 눌러도 선택되지 않습니다</p>
+  <script src="app.js"></script>
 </body>
 </html>

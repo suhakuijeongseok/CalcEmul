@@ -1,10 +1,8 @@
 # CalcEmul
 
-CASIO 계산기의 외형과 주요 계산 기능을 재현한 웹 계산기 모음입니다. 첫 화면에서 지원 모델을 선택할 수 있습니다.
+CASIO AX-120ST의 외형과 주요 계산 기능을 재현한 계산기 에뮬레이터입니다. 웹 브라우저와 Android 앱에서 사용할 수 있습니다.
 
-## 지원 모델
-
-### CASIO AX-120ST
+## 주요 기능
 
 - 최대 12자리 표시
 - 사칙연산과 연속 계산
@@ -17,16 +15,6 @@ CASIO 계산기의 외형과 주요 계산 기능을 재현한 웹 계산기 모
 - 반응형 모바일·태블릿 레이아웃
 - PWA 및 오프라인 캐시 지원
 - Android WebView 앱 지원
-
-### CASIO fx-570ES PLUS 2 (2nd edition)
-
-- COMP, CMPLX, STAT, BASE-N, EQN, MATRIX, TABLE, VECTOR 모드
-- 삼각·쌍곡선·로그·지수·조합·순열·분수 변환
-- 수치 적분, 미분, Σ, SOLVE
-- 2원/3원 연립방정식, 2차/3차방정식
-- 일변수 통계와 선형 회귀 계산 엔진
-- 최대 3×3 행렬 및 2·3차원 벡터 계산
-- 과학 상수, 단위 변환, 진법 변환 및 비트 연산 계산 엔진
 
 ## 웹 버전
 
@@ -72,12 +60,9 @@ gradle assembleDebug
 
 ```text
 CalcEmul/
-├── index.html                 # 모델 선택 화면
-├── ax120.html                 # AX-120ST 화면
-├── app.js / style.css         # AX-120ST 로직과 디자인
-├── fx570.html / fx570.css     # fx-570ES PLUS 2 화면과 디자인
-├── fx570.js                   # fx-570ES PLUS 2 UI 제어
-├── fx570-engine.js            # 공학 계산 엔진
+├── index.html                 # 웹 화면
+├── app.js                     # 계산 로직
+├── style.css                  # 반응형 디자인
 ├── manifest.webmanifest       # PWA 설정
 ├── sw.js                      # 오프라인 캐시
 ├── CasioCalculator.apk        # 빌드된 Android 앱
@@ -87,7 +72,7 @@ CalcEmul/
         └── java/              # Android WebView 래퍼
 ```
 
-Android 앱은 현재 AX-120ST 화면을 내장하고 있으며, 웹 버전에서는 두 모델을 모두 선택할 수 있습니다.
+웹 루트의 자산과 `app/src/main/assets/`의 자산은 동일하게 유지해야 Android 앱과 웹 버전이 같은 동작을 제공합니다.
 
 ## 화면 미리보기
 
