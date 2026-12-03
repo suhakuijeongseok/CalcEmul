@@ -22,6 +22,10 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   await new Promise(resolve=>setTimeout(resolve,500));
   assert.equal(await evaluate('document.title'),'CASIO fx-570ES PLUS 2');
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'0');
+  assert.equal(await evaluate('document.querySelectorAll(".fx-upper-keys > button, .fx-upper-keys > .key-gap").length'),24);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".fx-upper-keys")).gridTemplateColumns.split(" ").length'),6);
+  assert.equal(await evaluate('document.querySelectorAll(".fx-lower-keys > button").length'),20);
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".fx-lower-keys")).gridTemplateColumns.split(" ").length'),5);
   if(process.env.DEBUG_CLICKS)console.log('viewport',await evaluate('({w:innerWidth,h:innerHeight,scrollY,body:document.body.getBoundingClientRect(),shell:document.querySelector(".fx-shell").getBoundingClientRect()})'));
   assert.equal(await evaluate('document.querySelectorAll(".fx-keys button").length>=40'),true);
   for(const selector of ['[data-insert="2"]','[data-insert="+"]','[data-insert="3"]','[data-insert="*"]','[data-insert="4"]','[data-action="equals"]']){
