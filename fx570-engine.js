@@ -80,8 +80,8 @@
       if(this.peek('(')){this.i++;const v=this.expr(0);this.take(')');return v}
       if(this.peek('id')){
         const id=this.take('id').v;if(this.peek('(')){this.i++;const args=[];if(!this.peek(')')){do{args.push(this.expr(0));if(!this.peek(','))break;this.i++}while(true)}this.take(')');return this.call(id,args)}
-        if(id==='pi')return Math.PI;if(id==='e')return Math.E;if(id==='i')return new Complex(0,1);
-        if(Object.prototype.hasOwnProperty.call(this.ctx.vars,id))return this.ctx.vars[id];throw new CalcError('Variable ERROR')
+        if(Object.prototype.hasOwnProperty.call(this.ctx.vars,id))return this.ctx.vars[id];
+        if(id==='pi')return Math.PI;if(id==='e')return Math.E;if(id==='i')return new Complex(0,1);throw new CalcError('Variable ERROR')
       }throw new CalcError('Syntax ERROR');
     }
     call(id,a){
