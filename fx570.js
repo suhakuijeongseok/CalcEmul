@@ -7,7 +7,7 @@
   const modes=['COMP','CMPLX','STAT','BASE-N','EQN','MATRIX','TABLE','VECTOR'];
   const clean=()=>{state.shift=false;state.alpha=false};
   const format=v=>E.formatNumber(v,10);
-  const lcdText=text=>text.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+  const lcdText=text=>{const superscript={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺'};return text.replace(/\^\((-?\d+)\)|\^([+-]?\d+)/g,(_,wrapped,plain)=>[...(wrapped??plain)].map(c=>superscript[c]||c).join('')).replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−')};
   function render(){
     if(state.lcdInput){renderLcdInput();shiftFlag.textContent='';alphaFlag.textContent='';storeFlag.textContent='';memoryFlag.textContent=state.vars.m?'M':'';modeFlag.textContent=state.mode;angleFlag.textContent={DEG:'D',RAD:'R',GRA:'G'}[state.angle];return}
     expressionEl.replaceChildren();
@@ -61,7 +61,7 @@
     if(action==='mode'){state.storePending=false;state.recallPending=false;showModeMenu();return}if(action==='on'){state.powered=true;state.expression='';state.cursor=0;state.result='';state.constVars={};state.storePending=false;state.recallPending=false;render();return}if(action==='off'){state.powered=false;state.storePending=false;state.recallPending=false;render();return}
     if(action==='ac'){state.expression='';state.cursor=0;state.result='';state.constVars={};state.menu=false;state.storePending=false;state.recallPending=false;menuEl.hidden=true;render();return}if(action==='del'){if(state.cursor>0){state.expression=state.expression.slice(0,state.cursor-1)+state.expression.slice(state.cursor);state.cursor--}state.result='';render();return}
     if(action==='equals'){evaluate();return}if(action==='sd'){if(state.lastValue instanceof E.Complex)return;try{state.fraction=!state.fraction;state.result=state.fraction?E.fraction(state.lastValue).toString():format(state.lastValue)}catch(err){showError(err)}render();return}
-    if(action==='sign'){insert(state.expression?'*(-1)':'-');return}if(action==='angle'){state.angle=state.angle==='DEG'?'RAD':state.angle==='RAD'?'GRA':'DEG';render();return}
+    if(action==='sign'){insert(!state.expression||/[+\-*/^(,=]$/.test(state.expression)?'-':'*(-1)');return}if(action==='angle'){state.angle=state.angle==='DEG'?'RAD':state.angle==='RAD'?'GRA':'DEG';render();return}
     if(action==='setup'){beginLcdInput('SETUP',[{label:'1:Deg 2:Rad 3:Gra'}],([a])=>{state.angle={1:'DEG',2:'RAD',3:'GRA'}[a]||state.angle});return}
     if(action==='left'||action==='right'){state.cursor=Math.max(0,Math.min(state.expression.length,state.cursor+(action==='left'?-1:1)));render();return}if(action==='up'||action==='down'){if(!state.history.length)return;state.historyIndex=Math.max(0,Math.min(state.history.length-1,state.historyIndex+(action==='up'?-1:1)));state.expression=state.history[state.historyIndex];state.cursor=state.expression.length;state.result='';render();return}
     if(action==='clr'){state.vars={a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0};state.ans=0;state.expression='';state.cursor=0;state.result='Memory Cleared';render();return}
