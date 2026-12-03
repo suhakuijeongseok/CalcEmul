@@ -30,6 +30,12 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   }
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'14');
   assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'2+3×4');
+  for(const selector of ['[data-action="ac"]','[data-insert="1"]','[data-insert="2"]','[data-insert="3"]','[data-action="left"]','[data-action="left"]','[data-insert="9"]','[data-action="right"]','[data-insert="8"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'19283');
+  assert.equal(await evaluate('document.querySelectorAll("#fxExpression .lcd-cursor").length'),1);
+  await click('[data-action="del"]');
+  assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'1923');
+  await click('[data-action="ac"]');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
   assert.equal(await evaluate('document.querySelector("#fxMenu").hidden'),false);
   await evaluate(`document.querySelector('[data-mode-index="4"]').click()`);
