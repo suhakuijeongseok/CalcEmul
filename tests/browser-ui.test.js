@@ -26,6 +26,8 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".fx-upper-keys")).gridTemplateColumns.split(" ").length'),6);
   assert.equal(await evaluate('document.querySelectorAll(".fx-lower-keys > button").length'),20);
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".fx-lower-keys")).gridTemplateColumns.split(" ").length'),5);
+  assert.equal(await evaluate('[...document.querySelectorAll(".top-key>span")].map(e=>e.textContent.trim()).join("|")'),'SHIFT|ALPHA|MODE SETUP|ON');
+  assert.equal(await evaluate('document.querySelector(".fx-upper-keys button").getBoundingClientRect().height < document.querySelector(".fx-lower-keys button").getBoundingClientRect().height'),true);
   if(process.env.DEBUG_CLICKS)console.log('viewport',await evaluate('({w:innerWidth,h:innerHeight,scrollY,body:document.body.getBoundingClientRect(),shell:document.querySelector(".fx-shell").getBoundingClientRect()})'));
   assert.equal(await evaluate('document.querySelectorAll(".fx-keys button").length>=40'),true);
   for(const selector of ['[data-insert="2"]','[data-insert="+"]','[data-insert="3"]','[data-insert="*"]','[data-insert="4"]','[data-action="equals"]']){
@@ -39,6 +41,17 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   assert.equal(await evaluate('document.querySelectorAll("#fxExpression .lcd-cursor").length'),1);
   await click('[data-action="del"]');
   assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'1923');
+  await click('[data-action="ac"]');
+  for(const selector of ['[data-insert="1"]','[data-action="shift"]','[data-action="rcl"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#storeFlag").textContent'),'STO');
+  await click('[data-action="sign"]');
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'A=1');
+  await click('[data-action="ac"]');
+  await click('[data-action="rcl"]');
+  assert.equal(await evaluate('document.querySelector("#storeFlag").textContent'),'RCL');
+  await click('[data-action="sign"]');
+  await click('[data-action="equals"]');
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'1');
   await click('[data-action="ac"]');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
   assert.equal(await evaluate('document.querySelector("#fxMenu").hidden'),false);

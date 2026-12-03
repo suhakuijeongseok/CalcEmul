@@ -2,8 +2,8 @@
   'use strict';
   const E=window.FX570Engine,$=s=>document.querySelector(s);
   const expressionEl=$('#fxExpression'),resultEl=$('#fxResult'),menuEl=$('#fxMenu'),panel=$('#modePanel');
-  const shiftFlag=$('#shiftFlag'),alphaFlag=$('#alphaFlag'),modeFlag=$('#modeFlag'),angleFlag=$('#angleFlag'),memoryFlag=$('#memoryFlag570');
-  const state={expression:'',cursor:0,result:'',lastValue:0,ans:0,vars:{a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0},shift:false,alpha:false,angle:'DEG',mode:'COMP',menu:false,powered:true,fraction:false,history:[],historyIndex:0};
+  const shiftFlag=$('#shiftFlag'),alphaFlag=$('#alphaFlag'),storeFlag=$('#storeFlag'),modeFlag=$('#modeFlag'),angleFlag=$('#angleFlag'),memoryFlag=$('#memoryFlag570');
+  const state={expression:'',cursor:0,result:'',lastValue:0,ans:0,vars:{a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0},shift:false,alpha:false,storePending:false,recallPending:false,angle:'DEG',mode:'COMP',menu:false,powered:true,fraction:false,history:[],historyIndex:0};
   const modes=['COMP','CMPLX','STAT','BASE-N','EQN','MATRIX','TABLE','VECTOR'];
   const clean=()=>{state.shift=false;state.alpha=false};
   const format=v=>E.formatNumber(v,10);
@@ -16,7 +16,7 @@
       expressionEl.append(document.createTextNode(lcdText(state.expression.slice(state.cursor))));
     }
     resultEl.textContent=state.powered?(state.result||(!state.expression?'0':'')):'';
-    shiftFlag.textContent=state.shift?'S':'';alphaFlag.textContent=state.alpha?'A':'';memoryFlag.textContent=state.vars.m?'M':'';modeFlag.textContent=state.mode;angleFlag.textContent={DEG:'D',RAD:'R',GRA:'G'}[state.angle];
+    shiftFlag.textContent=state.shift?'S':'';alphaFlag.textContent=state.alpha?'A':'';storeFlag.textContent=state.storePending?'STO':state.recallPending?'RCL':'';memoryFlag.textContent=state.vars.m?'M':'';modeFlag.textContent=state.mode;angleFlag.textContent={DEG:'D',RAD:'R',GRA:'G'}[state.angle];
   }
   function setResult(v){state.lastValue=v;state.ans=v;state.vars.ans=v;state.result=format(v);state.fraction=false}
   function showError(err){state.result=err instanceof E.CalcError?err.message:'Math ERROR'}
@@ -52,15 +52,15 @@
   }
   function special(action){
     if(action==='shift'){state.shift=!state.shift;state.alpha=false;render();return}if(action==='alpha'){state.alpha=!state.alpha;state.shift=false;render();return}
-    if(action==='mode'){showModeMenu();return}if(action==='on'){state.powered=true;state.expression='';state.cursor=0;state.result='';render();return}if(action==='off'){state.powered=false;render();return}
-    if(action==='ac'){state.expression='';state.cursor=0;state.result='';state.menu=false;menuEl.hidden=true;render();return}if(action==='del'){if(state.cursor>0){state.expression=state.expression.slice(0,state.cursor-1)+state.expression.slice(state.cursor);state.cursor--}state.result='';render();return}
+    if(action==='mode'){state.storePending=false;state.recallPending=false;showModeMenu();return}if(action==='on'){state.powered=true;state.expression='';state.cursor=0;state.result='';state.storePending=false;state.recallPending=false;render();return}if(action==='off'){state.powered=false;state.storePending=false;state.recallPending=false;render();return}
+    if(action==='ac'){state.expression='';state.cursor=0;state.result='';state.menu=false;state.storePending=false;state.recallPending=false;menuEl.hidden=true;render();return}if(action==='del'){if(state.cursor>0){state.expression=state.expression.slice(0,state.cursor-1)+state.expression.slice(state.cursor);state.cursor--}state.result='';render();return}
     if(action==='equals'){evaluate();return}if(action==='sd'){if(state.lastValue instanceof E.Complex)return;try{state.fraction=!state.fraction;state.result=state.fraction?E.fraction(state.lastValue).toString():format(state.lastValue)}catch(err){showError(err)}render();return}
     if(action==='sign'){insert(state.expression?'*(-1)':'-');return}if(action==='angle'){state.angle=state.angle==='DEG'?'RAD':state.angle==='RAD'?'GRA':'DEG';render();return}
     if(action==='setup'){const a=(prompt('각도 단위: 1=Deg, 2=Rad, 3=Gra',state.angle==='DEG'?'1':state.angle==='RAD'?'2':'3')||'1');state.angle={1:'DEG',2:'RAD',3:'GRA'}[a]||state.angle;render();return}
     if(action==='left'||action==='right'){state.cursor=Math.max(0,Math.min(state.expression.length,state.cursor+(action==='left'?-1:1)));render();return}if(action==='up'||action==='down'){if(!state.history.length)return;state.historyIndex=Math.max(0,Math.min(state.history.length-1,state.historyIndex+(action==='up'?-1:1)));state.expression=state.history[state.historyIndex];state.cursor=state.expression.length;state.result='';render();return}
     if(action==='clr'){state.vars={a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0};state.ans=0;state.expression='';state.cursor=0;state.result='Memory Cleared';render();return}
-    if(action==='sto'){const name=prompt('저장할 변수 (A-F, M, X, Y)','A');if(name&&Object.hasOwn(state.vars,name.toLowerCase())){state.vars[name.toLowerCase()]=Number(state.lastValue);state.result=`${name.toUpperCase()}=${format(state.lastValue)}`}render();return}
-    if(action==='rcl'){const name=prompt('불러올 변수 (A-F, M, X, Y)','A');if(name&&Object.hasOwn(state.vars,name.toLowerCase()))insert(name.toLowerCase());return}
+    if(action==='sto'){state.storePending=true;state.recallPending=false;state.result='';render();return}
+    if(action==='rcl'){state.recallPending=true;state.storePending=false;state.result='';render();return}
     if(action==='mplus'||action==='mminus'){try{const v=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,ans:state.ans}}):state.lastValue;state.vars.m+=(action==='mplus'?1:-1)*Number(v);state.result=`M=${format(state.vars.m)}`}catch(err){showError(err)}render();return}
     if(action==='solve'){if(!state.expression)return;const guess=Number(prompt('X 초기값','0'));try{setResult(E.solve(state.expression,guess,{angle:state.angle,vars:state.vars}));state.result=`X=${state.result}`}catch(err){showError(err)}render();return}
     if(action==='calc'){if(!state.expression)return;const x=Number(prompt('X 값','0'));try{setResult(E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,x}}))}catch(err){showError(err)}render();return}
@@ -80,6 +80,14 @@
     const mi=e.target.closest('[data-mode-index]');if(mi){selectMode(Number(mi.dataset.modeIndex));return}
     const b=e.target.closest('button');if(!b)return;
     if(state.menu&&b.dataset.insert&&/^\d$/.test(b.dataset.insert)){selectMode(Number(b.dataset.insert)-1);clean();return}
+    if(state.storePending||state.recallPending){
+      const name=(b.dataset.alpha||'').toLowerCase();
+      if(['a','b','c','d','e','f','m','x','y'].includes(name)){
+        if(state.storePending){try{const value=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,ans:state.ans}}):state.lastValue;state.vars[name]=value;state.lastValue=value;state.result=`${name.toUpperCase()}=${format(value)}`}catch(err){showError(err)}}
+        else insert(name);
+        state.storePending=false;state.recallPending=false;clean();render();return;
+      }
+    }
     if(state.alpha&&b.dataset.alpha){insert(b.dataset.alpha);clean();return}
     if(state.shift&&b.dataset.shiftAction){const a=b.dataset.shiftAction;clean();special(a);return}
     if(state.shift&&b.dataset.shiftInsert){const x=b.dataset.shiftInsert;clean();insert(x);return}

@@ -5,12 +5,18 @@
 <main class="fx-shell" aria-label="CASIO fx-570ES PLUS 2 공학용 계산기">
   <header class="fx-brand"><b>CASIO</b><span>fx-570ES PLUS</span><i>NATURAL-V.P.A.M.</i><small>2nd edition</small></header>
   <section class="fx-lcd" aria-live="polite">
-    <div class="lcd-status"><span id="shiftFlag"></span><span id="alphaFlag"></span><span id="memoryFlag570"></span><span id="modeFlag">COMP</span><span id="angleFlag">D</span></div>
+    <div class="lcd-status"><span id="shiftFlag"></span><span id="alphaFlag"></span><span id="storeFlag"></span><span id="memoryFlag570"></span><span id="modeFlag">COMP</span><span id="angleFlag">D</span></div>
     <div id="fxExpression" class="lcd-expression">0</div><div id="fxResult" class="lcd-result"></div>
     <div id="fxMenu" class="lcd-menu" hidden></div>
   </section>
   <section id="modePanel" class="mode-panel" hidden></section>
-  <section class="fx-function-row"><button class="round shift" data-action="shift">SHIFT</button><button class="round alpha" data-action="alpha">ALPHA</button><div class="dpad"><button data-action="left">◀</button><button data-action="up">▲</button><button data-action="down">▼</button><button data-action="right">▶</button></div><button class="round" data-action="mode" data-shift-action="setup">MODE</button><button class="round" data-action="on">ON</button></section>
+  <section class="fx-function-row">
+    <div class="top-key shift-control"><span>SHIFT</span><button class="round shift" data-action="shift" aria-label="SHIFT"></button></div>
+    <div class="top-key alpha-control"><span>ALPHA</span><button class="round alpha" data-action="alpha" aria-label="ALPHA"></button></div>
+    <div class="dpad"><button data-action="left">◀</button><button data-action="up">▲</button><button data-action="down">▼</button><button data-action="right">▶</button></div>
+    <div class="top-key mode-control"><span>MODE <small>SETUP</small></span><button class="round" data-action="mode" data-shift-action="setup" aria-label="MODE"></button></div>
+    <div class="top-key on-control"><span>ON</span><button class="round" data-action="on" aria-label="ON"></button></div>
+  </section>
   <section class="fx-keys" aria-label="공학용 계산기 키패드">
     <div class="fx-upper-keys">
       <button data-action="calc" data-shift-action="solve"><small>SOLVE</small>CALC</button><button data-action="integral" data-shift-action="derivative"><small>d/dx</small>∫</button><i class="key-gap"></i><i class="key-gap"></i><button data-insert="^(-1)" data-shift-insert="fact("><small>x!</small>x⁻¹</button><button data-insert="log(" data-shift-action="sigma"><small>Σ</small>log□</button>
