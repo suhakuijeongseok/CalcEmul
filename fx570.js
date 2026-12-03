@@ -3,12 +3,13 @@
   const E=window.FX570Engine,$=s=>document.querySelector(s);
   const expressionEl=$('#fxExpression'),resultEl=$('#fxResult'),menuEl=$('#fxMenu'),panel=$('#modePanel');
   const shiftFlag=$('#shiftFlag'),alphaFlag=$('#alphaFlag'),storeFlag=$('#storeFlag'),modeFlag=$('#modeFlag'),angleFlag=$('#angleFlag'),memoryFlag=$('#memoryFlag570');
-  const state={expression:'',cursor:0,result:'',lastValue:0,ans:0,vars:{a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0},shift:false,alpha:false,storePending:false,recallPending:false,angle:'DEG',mode:'COMP',menu:false,powered:true,fraction:false,history:[],historyIndex:0};
+  const state={expression:'',cursor:0,result:'',lastValue:0,ans:0,vars:{a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0},shift:false,alpha:false,storePending:false,recallPending:false,lcdInput:null,angle:'DEG',mode:'COMP',menu:false,powered:true,fraction:false,history:[],historyIndex:0};
   const modes=['COMP','CMPLX','STAT','BASE-N','EQN','MATRIX','TABLE','VECTOR'];
   const clean=()=>{state.shift=false;state.alpha=false};
   const format=v=>E.formatNumber(v,10);
   const lcdText=text=>text.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
   function render(){
+    if(state.lcdInput){renderLcdInput();shiftFlag.textContent='';alphaFlag.textContent='';storeFlag.textContent='';memoryFlag.textContent=state.vars.m?'M':'';modeFlag.textContent=state.mode;angleFlag.textContent={DEG:'D',RAD:'R',GRA:'G'}[state.angle];return}
     expressionEl.replaceChildren();
     if(state.powered){
       expressionEl.append(document.createTextNode(lcdText(state.expression.slice(0,state.cursor))));
@@ -20,6 +21,10 @@
   }
   function setResult(v){state.lastValue=v;state.ans=v;state.vars.ans=v;state.result=format(v);state.fraction=false}
   function showError(err){state.result=err instanceof E.CalcError?err.message:'Math ERROR'}
+  function beginLcdInput(title,fields,onDone){state.lcdInput={title,fields,index:0,values:[],buffer:String(fields[0].value??'')};state.menu=false;menuEl.hidden=true;panel.hidden=true;state.result='';state.expression='';state.cursor=0;state.lcdInput.onDone=onDone;render()}
+  function renderLcdInput(){const d=state.lcdInput,f=d.fields[d.index];expressionEl.textContent=`${d.title}  ${f.label}`;resultEl.textContent=d.buffer||'_'}
+  function acceptLcdInput(){const d=state.lcdInput;d.values.push(d.buffer);d.index++;if(d.index<d.fields.length){d.buffer=String(d.fields[d.index].value??'');render();return}state.lcdInput=null;try{d.onDone(d.values)}catch(err){showError(err)}render()}
+  function handleLcdInput(b){const d=state.lcdInput;if(!d)return false;const value=b.dataset.insert,action=b.dataset.action;if(value!==undefined&&/^\d$/.test(value)){d.buffer+=value;render();return true}if(value==='.'&&!d.buffer.includes('.')){d.buffer+=(d.buffer?'':'0')+'.';render();return true}if(action==='sign'){d.buffer=d.buffer.startsWith('-')?d.buffer.slice(1):'-'+d.buffer;render();return true}if(action==='del'){d.buffer=d.buffer.slice(0,-1);render();return true}if(action==='ac'){state.lcdInput=null;state.expression='';state.cursor=0;state.result='';render();return true}if(action==='equals'){acceptLcdInput();return true}return true}
   function insert(text){if(!state.powered)return;if(state.result&&!/[+\-*/^(,]$/.test(state.expression)&&/^\d|^[a-zπ√(]/i.test(text)){state.expression='';state.cursor=0}state.result='';state.expression=state.expression.slice(0,state.cursor)+text+state.expression.slice(state.cursor);state.cursor+=text.length;render()}
   function evaluate(){
     if(!state.expression)return;try{const v=E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,ans:state.ans}});setResult(v);state.history.push(state.expression);state.historyIndex=state.history.length}catch(err){showError(err)}render();
@@ -56,22 +61,22 @@
     if(action==='ac'){state.expression='';state.cursor=0;state.result='';state.menu=false;state.storePending=false;state.recallPending=false;menuEl.hidden=true;render();return}if(action==='del'){if(state.cursor>0){state.expression=state.expression.slice(0,state.cursor-1)+state.expression.slice(state.cursor);state.cursor--}state.result='';render();return}
     if(action==='equals'){evaluate();return}if(action==='sd'){if(state.lastValue instanceof E.Complex)return;try{state.fraction=!state.fraction;state.result=state.fraction?E.fraction(state.lastValue).toString():format(state.lastValue)}catch(err){showError(err)}render();return}
     if(action==='sign'){insert(state.expression?'*(-1)':'-');return}if(action==='angle'){state.angle=state.angle==='DEG'?'RAD':state.angle==='RAD'?'GRA':'DEG';render();return}
-    if(action==='setup'){const a=(prompt('각도 단위: 1=Deg, 2=Rad, 3=Gra',state.angle==='DEG'?'1':state.angle==='RAD'?'2':'3')||'1');state.angle={1:'DEG',2:'RAD',3:'GRA'}[a]||state.angle;render();return}
+    if(action==='setup'){beginLcdInput('SETUP',[{label:'1:Deg 2:Rad 3:Gra'}],([a])=>{state.angle={1:'DEG',2:'RAD',3:'GRA'}[a]||state.angle});return}
     if(action==='left'||action==='right'){state.cursor=Math.max(0,Math.min(state.expression.length,state.cursor+(action==='left'?-1:1)));render();return}if(action==='up'||action==='down'){if(!state.history.length)return;state.historyIndex=Math.max(0,Math.min(state.history.length-1,state.historyIndex+(action==='up'?-1:1)));state.expression=state.history[state.historyIndex];state.cursor=state.expression.length;state.result='';render();return}
     if(action==='clr'){state.vars={a:0,b:0,c:0,d:0,e:0,f:0,m:0,x:0,y:0};state.ans=0;state.expression='';state.cursor=0;state.result='Memory Cleared';render();return}
     if(action==='sto'){state.storePending=true;state.recallPending=false;state.result='';render();return}
     if(action==='rcl'){state.recallPending=true;state.storePending=false;state.result='';render();return}
     if(action==='mplus'||action==='mminus'){try{const v=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,ans:state.ans}}):state.lastValue;state.vars.m+=(action==='mplus'?1:-1)*Number(v);state.result=`M=${format(state.vars.m)}`}catch(err){showError(err)}render();return}
-    if(action==='solve'){if(!state.expression)return;const guess=Number(prompt('X 초기값','0'));try{setResult(E.solve(state.expression,guess,{angle:state.angle,vars:state.vars}));state.result=`X=${state.result}`}catch(err){showError(err)}render();return}
-    if(action==='calc'){if(!state.expression)return;const x=Number(prompt('X 값','0'));try{setResult(E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,x}}))}catch(err){showError(err)}render();return}
-    if(action==='derivative'){const expr=prompt('d/dx 식 (x 사용)',state.expression||'sin(x)');const x=Number(prompt('x 값','0'));try{setResult(E.derivative(expr,x,{angle:state.angle}))}catch(err){showError(err)}render();return}
-    if(action==='integral'){const expr=prompt('적분식 (x 사용)',state.expression||'x^2');const a=Number(prompt('하한','0')),b=Number(prompt('상한','1'));try{setResult(E.integrate(expr,a,b,{angle:state.angle}))}catch(err){showError(err)}render();return}
-    if(action==='sigma'){const expr=prompt('Σ 식 (x 사용)',state.expression||'x');const a=Number(prompt('시작값','1')),b=Number(prompt('끝값','10'));try{setResult(E.sigma(expr,a,b,{angle:state.angle}))}catch(err){showError(err)}render();return}
-    if(action==='const'){const constants={1:['π','pi'],2:['빛의 속도 c','299792458'],3:['중력상수 G','6.67430e-11'],4:['플랑크 상수 h','6.62607015e-34'],5:['전자 질량 me','9.1093837139e-31'],6:['양성자 질량 mp','1.67262192595e-27'],7:['기본 전하 e','1.602176634e-19'],8:['아보가드로 NA','6.02214076e23'],9:['기체상수 R','8.314462618'],10:['표준 중력 g','9.80665']};const k=prompt(Object.entries(constants).map(([n,v])=>`${n}:${v[0]}`).join('  '),'1');if(constants[k])insert(constants[k][1]);return}
-    if(action==='conv'){const conversions={1:['in→cm',2.54],2:['cm→in',1/2.54],3:['ft→m',0.3048],4:['m→ft',1/0.3048],5:['yd→m',0.9144],6:['mile→km',1.609344],7:['km→mile',1/1.609344],8:['oz→g',28.349523125],9:['lb→kg',0.45359237],10:['kg→lb',1/0.45359237],11:['atm→Pa',101325],12:['Pa→atm',1/101325],13:['hp→kW',0.7456998716],14:['kW→hp',1/0.7456998716],15:['J→cal',0.239005736],16:['cal→J',4.184]};const k=prompt(Object.entries(conversions).map(([n,v])=>`${n}:${v[0]}`).join('  '),'1');if(conversions[k]){try{const v=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:state.vars}):state.lastValue;setResult(Number(v)*conversions[k][1])}catch(err){showError(err)}render()}return}
+    if(action==='solve'){if(!state.expression)return;const expr=state.expression;beginLcdInput('SOLVE',[{label:'X?',value:0}],([x])=>{setResult(E.solve(expr,Number(x),{angle:state.angle,vars:state.vars}));state.result=`X=${state.result}`});return}
+    if(action==='calc'){if(!state.expression)return;const expr=state.expression;beginLcdInput('CALC',[{label:'X?',value:0}],([x])=>setResult(E.evaluate(expr,{angle:state.angle,vars:{...state.vars,x:Number(x)}})));return}
+    if(action==='derivative'){if(!state.expression)return;const expr=state.expression;beginLcdInput('d/dx',[{label:'X?',value:0}],([x])=>setResult(E.derivative(expr,Number(x),{angle:state.angle})));return}
+    if(action==='integral'){if(!state.expression)return;const expr=state.expression;beginLcdInput('∫',[{label:'Lower',value:0},{label:'Upper',value:1}],([a,b])=>setResult(E.integrate(expr,Number(a),Number(b),{angle:state.angle})));return}
+    if(action==='sigma'){if(!state.expression)return;const expr=state.expression;beginLcdInput('Σ',[{label:'Start',value:1},{label:'End',value:10}],([a,b])=>setResult(E.sigma(expr,Number(a),Number(b),{angle:state.angle})));return}
+    if(action==='const'){const values=['','1.672621777e-27','1.674927351e-27','9.10938291e-31','1.883531475e-28','5.291772109e-11','6.62606957e-34','5.05078353e-27','9.27400968e-24','1.054571726e-34','7.29735257e-3','2.817940327e-15','2.426310239e-12','267522200.5','1.321409856e-15','1.319590907e-15','10973731.57','1.660538921e-27','1.410606743e-26','-9.2847643e-24','-9.6623647e-27','-4.49044807e-26','96485.3365','1.602176565e-19','6.02214129e23','1.3806488e-23','0.022710953','8.3144621','299792458','3.74177153e-16','0.01438777','5.670373e-8','8.854187817e-12','1.256637061e-6','2.067833758e-15','9.80665','7.748091735e-5','376.7303135','273.15','6.67384e-11','101325'];beginLcdInput('CONST',[{label:'No. 01-40'}],([n])=>{const value=values[Number(n)];if(!value)throw new E.CalcError('Range ERROR');state.expression=value;state.cursor=value.length;state.result=''});return}
+    if(action==='conv'){const conversions={1:2.54,2:1/2.54,3:.3048,4:1/.3048,5:.9144,6:1.609344,7:1/1.609344,8:28.349523125,9:.45359237,10:1/.45359237,11:101325,12:1/101325,13:.7456998716,14:1/.7456998716,15:.239005736,16:4.184};let source;try{source=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:state.vars}):state.lastValue}catch(err){showError(err);render();return}beginLcdInput('CONV',[{label:'No. 01-16'}],([n])=>{if(!conversions[Number(n)])throw new E.CalcError('Range ERROR');setResult(Number(source)*conversions[Number(n)])});return}
     if(action==='eng'){try{const v=Number(state.lastValue),e=v===0?0:Math.floor(Math.log10(Math.abs(v))/3)*3;state.result=`${format(v/10**e)}×10^${e}`}catch(err){showError(err)}render();return}
-    if(action==='pol'){const x=Number(prompt('x','0')),y=Number(prompt('y','0'));state.result=`r=${format(Math.hypot(x,y))}, θ=${format(state.angle==='RAD'?Math.atan2(y,x):Math.atan2(y,x)*180/Math.PI)}`;render();return}
-    if(action==='rec'){const r=Number(prompt('r','0')),t=Number(prompt('θ','0')),a=state.angle==='RAD'?t:t*Math.PI/180;state.result=`x=${format(r*Math.cos(a))}, y=${format(r*Math.sin(a))}`;render();return}
+    if(action==='pol'){beginLcdInput('Pol',[{label:'x',value:0},{label:'y',value:0}],([x,y])=>{x=Number(x);y=Number(y);state.result=`r=${format(Math.hypot(x,y))}, θ=${format(state.angle==='RAD'?Math.atan2(y,x):Math.atan2(y,x)*180/Math.PI)}`});return}
+    if(action==='rec'){beginLcdInput('Rec',[{label:'r',value:0},{label:'θ',value:0}],([r,t])=>{r=Number(r);t=Number(t);const a=state.angle==='RAD'?t:t*Math.PI/180;state.result=`x=${format(r*Math.cos(a))}, y=${format(r*Math.sin(a))}`});return}
     if(action==='rnd'){insert('rnd(');return}
     const shortcut={stat:2,base:3,cmplx:1,matrix:5,vector:7};if(action in shortcut){selectMode(shortcut[action]);return}
   }
@@ -84,10 +89,11 @@
       const name=(b.dataset.alpha||'').toLowerCase();
       if(['a','b','c','d','e','f','m','x','y'].includes(name)){
         if(state.storePending){try{const value=state.expression?E.evaluate(state.expression,{angle:state.angle,vars:{...state.vars,ans:state.ans}}):state.lastValue;state.vars[name]=value;state.lastValue=value;state.result=`${name.toUpperCase()}=${format(value)}`}catch(err){showError(err)}}
-        else insert(name);
+        else insert(name.toUpperCase());
         state.storePending=false;state.recallPending=false;clean();render();return;
       }
     }
+    if(state.lcdInput&&handleLcdInput(b))return;
     if(state.alpha&&b.dataset.alpha){insert(b.dataset.alpha);clean();return}
     if(state.shift&&b.dataset.shiftAction){const a=b.dataset.shiftAction;clean();special(a);return}
     if(state.shift&&b.dataset.shiftInsert){const x=b.dataset.shiftInsert;clean();insert(x);return}

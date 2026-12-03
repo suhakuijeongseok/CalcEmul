@@ -20,6 +20,7 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   };
   await call('Page.reload',{ignoreCache:true});
   await new Promise(resolve=>setTimeout(resolve,500));
+  await evaluate('window.prompt=()=>{throw new Error("Native prompt must not be used")}');
   assert.equal(await evaluate('document.title'),'CASIO fx-570ES PLUS 2');
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'0');
   assert.equal(await evaluate('document.querySelectorAll(".fx-upper-keys > button, .fx-upper-keys > .key-gap").length'),24);
@@ -50,8 +51,14 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   await click('[data-action="rcl"]');
   assert.equal(await evaluate('document.querySelector("#storeFlag").textContent'),'RCL');
   await click('[data-action="sign"]');
+  assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'A');
   await click('[data-action="equals"]');
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'1');
+  await click('[data-action="ac"]');
+  for(const selector of ['[data-action="shift"]','[data-insert="7"]','[data-insert="2"]','[data-insert="8"]','[data-action="equals"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'299792458');
+  await click('[data-action="equals"]');
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'299792458');
   await click('[data-action="ac"]');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
   assert.equal(await evaluate('document.querySelector("#fxMenu").hidden'),false);
