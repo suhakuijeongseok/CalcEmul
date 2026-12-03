@@ -79,7 +79,11 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   await click('[data-action="equals"]');
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'4');
   await click('[data-action="ac"]');
-  for(const selector of ['[data-action="alpha"]','[data-alpha="x"]','[data-insert="^2"]','[data-insert="-"]','[data-insert="4"]','[data-action="shift"]','[data-action="calc"]','[data-action="sign"]','[data-insert="1"]','[data-action="equals"]'])await click(selector);
+  for(const selector of ['[data-action="alpha"]','[data-alpha="x"]','[data-insert="^2"]','[data-insert="-"]','[data-insert="4"]','[data-action="shift"]','[data-action="calc"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'_');
+  await click('[data-insert="-"]');
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'−');
+  for(const selector of ['[data-insert="1"]','[data-action="equals"]'])await click(selector);
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'X=-2');
   await click('[data-action="ac"]');
   await evaluate(`document.querySelector('[data-action="mode"]').click()`);
