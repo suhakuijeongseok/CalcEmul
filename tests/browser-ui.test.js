@@ -28,6 +28,7 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   assert.equal(await evaluate('document.querySelectorAll(".fx-lower-keys > button").length'),20);
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".fx-lower-keys")).gridTemplateColumns.split(" ").length'),5);
   assert.equal(await evaluate('[...document.querySelectorAll(".top-key>span")].map(e=>e.textContent.trim()).join("|")'),'SHIFT|ALPHA|MODE SETUP|ON');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("[data-alpha] small")).color===getComputedStyle(document.querySelector(".alpha-control>span")).color'),true);
   assert.equal(await evaluate('document.querySelector(".fx-upper-keys button").getBoundingClientRect().height < document.querySelector(".fx-lower-keys button").getBoundingClientRect().height'),true);
   if(process.env.DEBUG_CLICKS)console.log('viewport',await evaluate('({w:innerWidth,h:innerHeight,scrollY,body:document.body.getBoundingClientRect(),shell:document.querySelector(".fx-shell").getBoundingClientRect()})'));
   assert.equal(await evaluate('document.querySelectorAll(".fx-keys button").length>=40'),true);
@@ -71,8 +72,14 @@ const get=url=>new Promise((resolve,reject)=>http.get(url,r=>{let b='';r.on('dat
   for(const selector of ['[data-insert="2"]','[data-insert="*"]','[data-action="alpha"]','[data-alpha="x"]','[data-action="alpha"]','[data-action="calc"]','[data-insert="4"]','[data-action="shift"]','[data-action="calc"]','[data-action="equals"]'])await click(selector);
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'X=2');
   await click('[data-action="ac"]');
+  for(const selector of ['[data-action="rcl"]','[data-alpha="x"]','[data-action="equals"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'2');
+  await click('[data-action="ac"]');
   for(const selector of ['[data-action="alpha"]','[data-alpha="x"]','[data-action="alpha"]','[data-action="calc"]','[data-action="sign"]','[data-insert="2"]','[data-action="shift"]','[data-action="calc"]','[data-action="equals"]'])await click(selector);
   assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'X=-2');
+  await click('[data-action="ac"]');
+  for(const selector of ['[data-insert="5"]','[data-action="shift"]','[data-action="rcl"]','[data-alpha="x"]','[data-action="ac"]','[data-insert="7"]','[data-action="shift"]','[data-action="rcl"]','[data-alpha="y"]','[data-action="ac"]','[data-action="rcl"]','[data-alpha="x"]','[data-insert="+"]','[data-action="rcl"]','[data-alpha="y"]','[data-action="equals"]'])await click(selector);
+  assert.equal(await evaluate('document.querySelector("#fxResult").textContent'),'12');
   await click('[data-action="ac"]');
   for(const selector of ['[data-insert="2"]','[data-insert="^2"]'])await click(selector);
   assert.equal(await evaluate('document.querySelector("#fxExpression").textContent'),'2²');
